@@ -199,6 +199,19 @@
     #toast {
       transition: opacity 0.3s ease, transform 0.3s ease;
     }
+
+    /* Wrong Password Shake Animation */
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-10px); }
+      36% { transform: translateX(10px); }
+      54% { transform: translateX(-7px); }
+      72% { transform: translateX(7px); }
+      90% { transform: translateX(-3px); }
+    }
+    .shake-error {
+      animation: shakeError 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
   </style>
 </head>
 <body class="relative antialiased selection:bg-[#7d1528] selection:text-[#fdf8f2]">
@@ -207,6 +220,74 @@
   <canvas id="ambientCanvas"></canvas>
   <!-- Celebratory confetti canvas -->
   <canvas id="confettiCanvas"></canvas>
+
+  <!-- =========================================================
+       STAGE 0: PASSWORD LOCK SCREEN
+  ========================================================== -->
+  <section
+    id="passwordStage"
+    class="fade-screen fixed inset-0 z-[90] flex flex-col items-center justify-center px-6 text-center"
+    style="background: radial-gradient(circle at 50% 42%, #4a0816 0%, #26030a 52%, #110104 100%);"
+  >
+    <div id="lockCard" class="relative z-10 w-full max-w-sm rounded-2xl border border-[#d9b88c]/25 bg-[#240309]/85 p-8 shadow-[0_30px_70px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:p-10">
+      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[#d9b88c]/35 bg-[#5e0818]/60 text-[#d9b88c] shadow-inner">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+
+      <div class="font-script text-glow text-5xl text-[#fdf8f2]">
+        Private Gift
+      </div>
+      <p class="mt-2 text-xs uppercase tracking-[0.35em] text-[#d9b88c]/85">
+        Enter password to unlock
+      </p>
+
+      <form id="unlockForm" class="mt-7 space-y-4">
+        <div class="relative">
+          <input
+            id="unlockPasswordInput"
+            type="password"
+            autocomplete="off"
+            placeholder="Password"
+            class="w-full rounded-xl border border-[#fdf8f2]/20 bg-[#170206]/90 px-4 py-3 pr-11 text-center font-serif-display text-lg tracking-[0.22em] text-[#fdf8f2] placeholder:text-sm placeholder:tracking-widest placeholder:text-[#fdf8f2]/35 focus:border-[#d9b88c] focus:outline-none"
+          />
+          <button
+            id="togglePasswordEyeBtn"
+            type="button"
+            aria-label="Show or hide password"
+            class="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1.5 text-[#fdf8f2]/60 transition hover:text-[#d9b88c]"
+          >
+            <svg id="eyeOpenIcon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg id="eyeClosedIcon" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+
+        <p id="lockErrorMsg" class="hidden text-xs italic text-[#f3a6b2]">
+          Incorrect password — please try again.
+        </p>
+
+        <button
+          type="submit"
+          class="w-full rounded-xl bg-gradient-to-r from-[#7d0f24] to-[#560716] py-3 text-xs font-semibold uppercase tracking-[0.28em] text-[#fdf8f2] shadow-lg transition hover:brightness-110 active:scale-[0.99]"
+        >
+          Unlock
+        </button>
+      </form>
+
+      <p class="mt-5 text-[11px] italic text-[#fdf8f2]/45">
+        Default hint: 2027 (editable in Customize)
+      </p>
+    </div>
+  </section>
 
   <!-- Discreet Floating Customize / Edit Button -->
   <button
@@ -604,6 +685,11 @@ here's to many more.</p>
           </svg>
         </button>
       </div>
+
+      <!-- Compact Month Selector / Dot Indicators -->
+      <div id="monthDotsNav" class="mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-center gap-2 px-4">
+        <!-- Injected dynamically by JS for all 12 months -->
+      </div>
     </section>
 
     <!-- 4. CLOSING TYPEWRITER OUTRO -->
@@ -695,6 +781,24 @@ here's to many more.</p>
         </label>
       </div>
 
+      <!-- Security / Password Section -->
+      <div class="space-y-3 rounded-xl border border-[#d9b88c]/20 bg-[#32050e]/55 p-4">
+        <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#d9b88c]">
+          Security / Password
+        </div>
+        <label class="flex cursor-pointer items-center justify-between rounded-lg border border-[#fdf8f2]/10 bg-[#1a0207]/60 px-3 py-2 text-xs">
+          <span>Enable Password Lock Screen</span>
+          <input id="togglePasswordEnabled" type="checkbox" class="h-4 w-4 accent-[#8c1229]" />
+        </label>
+        <div>
+          <label class="mb-1 block text-xs text-[#fdf8f2]/75">Set / Change Password</label>
+          <input id="inputGiftPassword" type="text" placeholder="e.g., 2027" class="w-full rounded-lg border border-[#fdf8f2]/20 bg-[#2b040c] px-3 py-2 text-xs text-[#fdf8f2] focus:border-[#d9b88c] focus:outline-none" />
+        </div>
+        <button id="lockNowBtn" class="w-full rounded-lg border border-[#d9b88c]/40 bg-[#230309] py-2 text-xs font-medium text-[#d9b88c] transition hover:bg-[#490815]">
+          Lock Now
+        </button>
+      </div>
+
       <!-- Countdown & Names -->
       <div class="space-y-3">
         <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#d9b88c]">
@@ -779,7 +883,7 @@ here's to many more.</p>
       <div class="space-y-3">
         <div class="flex items-center justify-between">
           <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#d9b88c]">
-            Memories Photos
+            Memories Photos (All 12 Months)
           </div>
           <button id="addMemoryBtn" class="rounded-md bg-[#690c1e] px-2.5 py-1 text-[11px] font-medium text-[#fdf8f2] transition hover:bg-[#821127]">
             + Add Card
@@ -813,6 +917,8 @@ here's to many more.</p>
     const STORAGE_KEY = 'ny2027_romantic_gift_v1';
 
     const DEFAULT_STATE = {
+      passwordEnabled: true,
+      password: '2027',
       targetDate: '2026-12-31T23:59:59',
       countdownSubtitle: 'Come back on the night of December 31, at 12.',
       letterBody:
@@ -828,12 +934,17 @@ here's to many more.</p>
       hideEditInShareView: false,
       memories: [
         { id: 'm1', month: 'January', caption: 'Starting the year side by side', image: '', palette: 'linear-gradient(145deg, #5e0818 0%, #2a040c 100%)' },
-        { id: 'm2', month: 'March', caption: 'Little moments that meant everything', image: '', palette: 'linear-gradient(145deg, #6d1828 0%, #310710 100%)' },
-        { id: 'm3', month: 'May', caption: 'Warm evenings and endless laughter', image: '', palette: 'linear-gradient(145deg, #551020 0%, #220309 100%)' },
-        { id: 'm4', month: 'July', caption: 'My favorite summer memory with you', image: '', palette: 'linear-gradient(145deg, #731d2b 0%, #350811 100%)' },
-        { id: 'm5', month: 'September', caption: 'Every day felt better with you', image: '', palette: 'linear-gradient(145deg, #4f0a18 0%, #1e0208 100%)' },
-        { id: 'm6', month: 'October', caption: 'Cozy nights and quiet smiles', image: '', palette: 'linear-gradient(145deg, #621324 0%, #27040b 100%)' },
-        { id: 'm7', month: 'December', caption: 'Ready for 2027 with you', image: '', palette: 'linear-gradient(145deg, #5a0a1a 0%, #1d0207 100%)' }
+        { id: 'm2', month: 'February', caption: 'Warm hearts in winter nights', image: '', palette: 'linear-gradient(145deg, #681223 0%, #2d050d 100%)' },
+        { id: 'm3', month: 'March', caption: 'Little moments that meant everything', image: '', palette: 'linear-gradient(145deg, #6d1828 0%, #310710 100%)' },
+        { id: 'm4', month: 'April', caption: 'Spring days and sweet laughter', image: '', palette: 'linear-gradient(145deg, #590d1c 0%, #25040b 100%)' },
+        { id: 'm5', month: 'May', caption: 'Warm evenings and endless smiles', image: '', palette: 'linear-gradient(145deg, #551020 0%, #220309 100%)' },
+        { id: 'm6', month: 'June', caption: 'Golden sunsets together', image: '', palette: 'linear-gradient(145deg, #6e1a2a 0%, #2f060e 100%)' },
+        { id: 'm7', month: 'July', caption: 'My favorite summer memory with you', image: '', palette: 'linear-gradient(145deg, #731d2b 0%, #350811 100%)' },
+        { id: 'm8', month: 'August', caption: 'Carefree days and late talks', image: '', palette: 'linear-gradient(145deg, #611222 0%, #28040c 100%)' },
+        { id: 'm9', month: 'September', caption: 'Every day felt better with you', image: '', palette: 'linear-gradient(145deg, #4f0a18 0%, #1e0208 100%)' },
+        { id: 'm10', month: 'October', caption: 'Cozy nights and quiet smiles', image: '', palette: 'linear-gradient(145deg, #621324 0%, #27040b 100%)' },
+        { id: 'm11', month: 'November', caption: 'Grateful for every moment with you', image: '', palette: 'linear-gradient(145deg, #580b1b 0%, #210309 100%)' },
+        { id: 'm12', month: 'December', caption: 'Ready for 2027 with you', image: '', palette: 'linear-gradient(145deg, #5a0a1a 0%, #1d0207 100%)' }
       ]
     };
 
@@ -869,6 +980,7 @@ here's to many more.</p>
     let testOverrideTarget = null;
     let celebrationTriggered = false;
     let outroAnimated = false;
+    let isUnlocked = false;
 
     /*************************************************************************
      * UTILITY: TOAST
@@ -1004,8 +1116,54 @@ here's to many more.</p>
     }
 
     /*************************************************************************
-     * STAGE NAVIGATION
+     * STAGE NAVIGATION & PASSWORD LOCK
      *************************************************************************/
+    const passwordStage = document.getElementById('passwordStage');
+    const lockCard = document.getElementById('lockCard');
+    const unlockForm = document.getElementById('unlockForm');
+    const unlockPasswordInput = document.getElementById('unlockPasswordInput');
+    const lockErrorMsg = document.getElementById('lockErrorMsg');
+    const togglePasswordEyeBtn = document.getElementById('togglePasswordEyeBtn');
+    const eyeOpenIcon = document.getElementById('eyeOpenIcon');
+    const eyeClosedIcon = document.getElementById('eyeClosedIcon');
+
+    function showLockScreen() {
+      isUnlocked = false;
+      lockErrorMsg.classList.add('hidden');
+      unlockPasswordInput.value = '';
+      passwordStage.classList.remove('screen-hidden');
+      setTimeout(() => unlockPasswordInput.focus(), 200);
+    }
+
+    function unlockSite() {
+      isUnlocked = true;
+      passwordStage.classList.add('screen-hidden');
+      lockErrorMsg.classList.add('hidden');
+    }
+
+    togglePasswordEyeBtn.addEventListener('click', () => {
+      const isHidden = unlockPasswordInput.type === 'password';
+      unlockPasswordInput.type = isHidden ? 'text' : 'password';
+      eyeOpenIcon.classList.toggle('hidden', isHidden);
+      eyeClosedIcon.classList.toggle('hidden', !isHidden);
+    });
+
+    unlockForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = unlockPasswordInput.value;
+      const expected = state.password ?? '2027';
+      if (entered === expected) {
+        unlockSite();
+        showToast('Welcome!');
+      } else {
+        lockErrorMsg.classList.remove('hidden');
+        lockCard.classList.remove('shake-error');
+        void lockCard.offsetWidth;
+        lockCard.classList.add('shake-error');
+        unlockPasswordInput.select();
+      }
+    });
+
     const countdownStage = document.getElementById('countdownStage');
     const celebrationStage = document.getElementById('celebrationStage');
     const envelopeStage = document.getElementById('envelopeStage');
@@ -1183,8 +1341,11 @@ here's to many more.</p>
 
     function renderMemoriesCarousel() {
       const track = document.getElementById('memoriesTrack');
+      const dotsNav = document.getElementById('monthDotsNav');
       track.innerHTML = '';
-      state.memories.forEach((mem) => {
+      if (dotsNav) dotsNav.innerHTML = '';
+
+      state.memories.forEach((mem, idx) => {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'carousel-slide polaroid-card w-[270px] shrink-0 cursor-pointer rounded-sm p-3.5 pb-5 text-center sm:w-[310px]';
@@ -1200,6 +1361,18 @@ here's to many more.</p>
         `;
         card.addEventListener('click', () => openLightbox(mem));
         track.appendChild(card);
+
+        if (dotsNav) {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.textContent = (mem.month || '').slice(0, 3);
+          pill.className =
+            'rounded-full border border-[#fdf8f2]/20 bg-[#2b040c]/60 px-2.5 py-1 text-[10px] uppercase tracking-[0.15em] text-[#fdf8f2]/75 transition hover:border-[#d9b88c]/70 hover:bg-[#5e0818] hover:text-white';
+          pill.addEventListener('click', () => {
+            card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          });
+          dotsNav.appendChild(pill);
+        }
       });
     }
 
@@ -1355,6 +1528,8 @@ here's to many more.</p>
     const drawerBackdrop = document.getElementById('drawerBackdrop');
 
     function populateDrawerInputs() {
+      document.getElementById('togglePasswordEnabled').checked = !!state.passwordEnabled;
+      document.getElementById('inputGiftPassword').value = state.password ?? '2027';
       document.getElementById('inputTargetDate').value = state.targetDate;
       document.getElementById('inputCountdownSubtitle').value = state.countdownSubtitle;
       document.getElementById('inputLetterBody').value = state.letterBody;
@@ -1389,6 +1564,14 @@ here's to many more.</p>
     document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
     drawerBackdrop.addEventListener('click', closeDrawer);
 
+    document.getElementById('lockNowBtn').addEventListener('click', () => {
+      state.passwordEnabled = true;
+      state.password = document.getElementById('inputGiftPassword').value || '2027';
+      saveState();
+      closeDrawer();
+      showLockScreen();
+    });
+
     function renderMemoriesEditor() {
       const list = document.getElementById('memoriesEditorList');
       list.innerHTML = '';
@@ -1405,6 +1588,7 @@ here's to many more.</p>
             <div class="min-w-0 flex-1 space-y-1.5">
               <input data-idx="${idx}" data-field="month" type="text" value="${escapeHtml(mem.month)}" placeholder="Month" class="mem-input w-full rounded bg-[#1a0207] px-2 py-1 text-xs text-[#fdf8f2] border border-[#fdf8f2]/15 focus:outline-none focus:border-[#d9b88c]" />
               <input data-idx="${idx}" data-field="caption" type="text" value="${escapeHtml(mem.caption)}" placeholder="Short caption" class="mem-input w-full rounded bg-[#1a0207] px-2 py-1 text-[11px] text-[#fdf8f2]/85 border border-[#fdf8f2]/15 focus:outline-none focus:border-[#d9b88c]" />
+              <input data-idx="${idx}" data-field="image" type="url" value="${mem.image && !mem.image.startsWith('data:') ? escapeHtml(mem.image) : ''}" placeholder="Paste image URL (optional)" class="mem-input w-full rounded bg-[#1a0207] px-2 py-1 text-[10px] text-[#fdf8f2]/80 placeholder:text-[#fdf8f2]/30 border border-[#fdf8f2]/15 focus:outline-none focus:border-[#d9b88c]" />
               <div class="flex items-center gap-2 pt-0.5">
                 <label class="cursor-pointer rounded border border-[#d9b88c]/40 px-2 py-0.5 text-[10px] text-[#d9b88c] hover:bg-[#4b0a17]">
                   Upload Photo
@@ -1494,6 +1678,8 @@ here's to many more.</p>
 
     // Save button
     document.getElementById('saveAllBtn').addEventListener('click', () => {
+      state.passwordEnabled = document.getElementById('togglePasswordEnabled').checked;
+      state.password = document.getElementById('inputGiftPassword').value || '2027';
       state.targetDate = document.getElementById('inputTargetDate').value || DEFAULT_STATE.targetDate;
       state.countdownSubtitle = document.getElementById('inputCountdownSubtitle').value;
       state.letterBody = document.getElementById('inputLetterBody').value;
@@ -1535,6 +1721,11 @@ here's to many more.</p>
       initDust();
       drawDust();
       applyStateToUI();
+      if (state.passwordEnabled) {
+        showLockScreen();
+      } else {
+        unlockSite();
+      }
       startCountdownTimer();
     };
   </script>
